@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dos meses juntos 💖</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    text-align: center;
+  }
+  #message {
+    position: absolute;
+    top: 70%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    font-size: 1.2em;
+    line-height: 1.5em;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div id="message">
+  Hoy se cumplen dos meses desde que decidimos estar juntos.  
+  Han sido lo mejor que nos pudo haber pasado.  
+  Espero que siempre estemos juntos, sin importar lo que pase.  
+  Quiero estar contigo.  
+  Te amoo mucho Michell 💖
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+let moons = [];
+let particles = [];
+let heartFormed = false;
+let bigHeartAlpha = 0;
+
+function createStars() {
+  for (let i = 0; i < 150; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2,
+      speed: Math.random() * 0.5
+    });
+  }
+}
+
+function drawStars() {
+  ctx.fillStyle = "white";
+  stars.forEach(star => {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+    ctx.fill();
+    star.y += star.speed;
+    if (star.y > canvas.height) {
+      star.y = 0;
+      star.x = Math.random() * canvas.width;
+    }
+  });
+}
+
+function createHeartParticles(x, y) {
+  for (let i = 0; i < 40; i++) {
+    let angle = Math.random() * 2 * Math.PI;
+    let speed = Math.random() * 4 + 2;
+    particles.push({
+      x: x,
+      y: y,
+      size: Math.random() * 4 + 2,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1
+    });
+  }
+}
+
+function drawHeart(x, y, size, color, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(0, -3, -3, -3, -3, 0);
+  ctx.bezierCurveTo(-3, 3, 0, 5, 0, 7);
+  ctx.bezierCurveTo(0, 5, 3, 3, 3, 0);
+  ctx.bezierCurveTo(3, -3, 0, -3, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawMoon(moon) {
+  ctx.beginPath();
+  ctx.arc(moon.x, moon.y, moon.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "white";
+  ctx.fill();
+}
+
+function initMoons() {
+  let centerY = canvas.height / 2;
+  moons.push({ angle: Math.PI, radius: 50, orbitRadius: 150, y: centerY });
+  moons.push({ angle: 0, radius: 50, orbitRadius: 150, y: centerY });
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawStars();
+
+  if (!heartFormed) {
+    moons.forEach((moon, index) => {
+      moon.angle += 0.01;
+      moon.x = canvas.width/2 + Math.cos(moon.angle + index * Math.PI) * moon.orbitRadius;
+      drawMoon(moon);
+    });
+
+    let dx = moons[0].x - moons[1].x;
+    let dy = moons[0].y - moons[1].y;
+    if (Math.sqrt(dx * dx + dy * dy) < 5) {
+      heartFormed = true;
+      createHeartParticles(canvas.width/2, canvas.height/2);
+      bigHeartAlpha = 0.05;
+      document.getElementById("message").style.opacity = 1;
+    }
+  } else {
+    // Partículas de corazones pequeños
+    particles.forEach((p, i) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= 0.02;
+      drawHeart(p.x, p.y, p.size / 5, "pink", p.alpha);
+      if (p.alpha <= 0) particles.splice(i, 1);
+    });
+
+    // Corazón grande en el centro
+    if (bigHeartAlpha < 1) bigHeartAlpha += 0.01;
+    drawHeart(canvas.width/2, canvas.height/2 - 50, 30, "red", bigHeartAlpha);
+  }
+
+  requestAnimationFrame(update);
+}
+
+createStars();
+initMoons();
+update();
+</script>
+
+</body>
+</html>
